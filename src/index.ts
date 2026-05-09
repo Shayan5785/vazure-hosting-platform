@@ -1,8 +1,12 @@
-import express from 'express';
-import cors from 'cors';
-import cloneRepo from './lib/cloneRepo.js';
-import path from 'path';
-import { uploadFiles } from './lib/uploadFiles.js';
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import path from "path";
+import cloneRepo from "./lib/cloneRepo.js";
+import { dirnameFromMeta } from "./lib/dirname.js";
+import { uploadFiles } from "./lib/uploadFiles.js";
+
+const __dirname = dirnameFromMeta(import.meta.url);
 
 const app = express();
 
@@ -21,9 +25,15 @@ app.post('/', async (req, res) => {
         return res.status(400).json({ message: 'Invalid GitHub URL provided.' });
     }
 
+    if (!process.env.AZURE_STORAGE_CONNECTION_STRING?.trim()) {
+        return res.status(500).json({
+            message: "Server misconfiguration: AZURE_STORAGE_CONNECTION_STRING is not set.",
+        });
+    }
+
     try {
         const id = await cloneRepo(url);
-        const folderPath = path.join(__dirname, `../out/${id}`);
+        const folderPath = path.join(__dirname, "../out", id);
 
         await uploadFiles(id, folderPath);
 

@@ -11,10 +11,7 @@ export default async function cloneRepo(url: string): Promise<string> {
 
     const id = generateRandomId();
     try {
-        await git.clone(
-            url,
-            path.join(__dirname, `../../out/${id}`)
-        );
+        await git.clone(url, path.join(__dirname, "../../out", id));
         return id;
     } catch (err) {
         console.error("Git clone error:", err);

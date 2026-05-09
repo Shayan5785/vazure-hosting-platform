@@ -1,11 +1,17 @@
-import { BlobServiceClient } from '@azure/storage-blob';
-import getAllFiles from './getAllFiles.js';
-import path from 'path';
+import { BlobServiceClient } from "@azure/storage-blob";
+import path from "path";
+import getAllFiles from "./getAllFiles.js";
 
-const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING || "";
-const blobServiceClient = BlobServiceClient.fromConnectionString(connectionString);
+function getBlobServiceClient(): BlobServiceClient {
+    const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING?.trim();
+    if (!connectionString) {
+        throw new Error("AZURE_STORAGE_CONNECTION_STRING is not set");
+    }
+    return BlobServiceClient.fromConnectionString(connectionString);
+}
 
 export const uploadFiles = async (id: string, localFolderPath: string) => {
+    const blobServiceClient = getBlobServiceClient();
     const containerName = "source-code";
     const containerClient = blobServiceClient.getContainerClient(containerName);
 
