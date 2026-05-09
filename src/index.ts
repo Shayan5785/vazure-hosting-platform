@@ -39,7 +39,8 @@ app.post('/', async (req, res) => {
 
         res.status(200).json({ id: id, message: "Repository cloned successfully" });
     } catch (error) {
-        res.status(500).json({ message: 'Internal server error during cloning.' });
+        console.error("POST / clone or upload failed:", error);
+        res.status(500).json({ message: "Internal server error during cloning." });
     }
 });
 
