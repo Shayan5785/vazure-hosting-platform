@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import cloneRepo from './lib/cloneRepo.js';
+import path from 'path';
+import { uploadFiles } from './lib/uploadFiles.js';
 
 const app = express();
 
@@ -21,6 +23,13 @@ app.post('/', async (req, res) => {
 
     try {
         const id = await cloneRepo(url);
+        const folderPath = path.join(__dirname, `../out/${id}`);
+
+        await uploadFiles(id, folderPath);
+
+        // Optional: Delete the local folder after upload to save space
+        // fs.rmSync(folderPath, { recursive: true });
+
         res.status(200).json({ id: id, message: "Repository cloned successfully" });
     } catch (error) {
         res.status(500).json({ message: 'Internal server error during cloning.' });

@@ -1,10 +1,9 @@
 import { simpleGit } from "simple-git";
 import generateRandomId from "./generateRandomId.js";
-import { fileURLToPath } from "url";
 import path from "path";
+import { dirnameFromMeta } from "./dirname.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = dirnameFromMeta(import.meta.url);
 
 const git = simpleGit();
 
