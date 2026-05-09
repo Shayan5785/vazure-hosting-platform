@@ -5,6 +5,9 @@ node_modules/
 dist/
 build/
 
+# Vazue Temporary Build Files
+out/
+
 # Environment variables (Secrets!)
 .env
 *.log
