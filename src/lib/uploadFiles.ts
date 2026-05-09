@@ -15,6 +15,8 @@ export const uploadFiles = async (id: string, localFolderPath: string) => {
     const containerName = "source-code";
     const containerClient = blobServiceClient.getContainerClient(containerName);
 
+    await containerClient.createIfNotExists();
+
     const files = getAllFiles(localFolderPath);
 
     for (const file of files) {

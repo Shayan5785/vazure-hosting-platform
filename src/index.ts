@@ -1,9 +1,11 @@
 import "dotenv/config";
+import fs from "node:fs";
 import express from "express";
 import cors from "cors";
 import path from "path";
 import cloneRepo from "./lib/cloneRepo.js";
 import { dirnameFromMeta } from "./lib/dirname.js";
+import { parseGithubHttpsRepoUrl } from "./lib/parseGithubRepoUrl.js";
 import { uploadFiles } from "./lib/uploadFiles.js";
 
 const __dirname = dirnameFromMeta(import.meta.url);
@@ -16,13 +18,9 @@ app.use(express.json());
 app.post('/', async (req, res) => {
     const { url } = req.body;
 
-    if (!url) {
-        return res.status(400).json({ message: 'URL is required' });
-    }
-
-    const githubRegex = /^(https:\/\/github\.com\/[a-zA-Z0-9-]+\/[a-zA-Z0-9.-]+(\.git)?)$/;
-    if (!githubRegex.test(url)) {
-        return res.status(400).json({ message: 'Invalid GitHub URL provided.' });
+    const repoUrl = parseGithubHttpsRepoUrl(url);
+    if (!repoUrl) {
+        return res.status(400).json({ message: "Invalid GitHub URL provided." });
     }
 
     if (!process.env.AZURE_STORAGE_CONNECTION_STRING?.trim()) {
@@ -32,13 +30,12 @@ app.post('/', async (req, res) => {
     }
 
     try {
-        const id = await cloneRepo(url);
+        const id = await cloneRepo(repoUrl);
         const folderPath = path.join(__dirname, "../out", id);
 
         await uploadFiles(id, folderPath);
 
-        // Optional: Delete the local folder after upload to save space
-        // fs.rmSync(folderPath, { recursive: true });
+        fs.rmSync(folderPath, { recursive: true, force: true });
 
         res.status(200).json({ id: id, message: "Repository cloned successfully" });
     } catch (error) {
