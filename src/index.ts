@@ -7,6 +7,7 @@ import cloneRepo from "./lib/cloneRepo.js";
 import { dirnameFromMeta } from "./lib/dirname.js";
 import { parseGithubHttpsRepoUrl } from "./lib/parseGithubRepoUrl.js";
 import { uploadFiles } from "./lib/uploadFiles.js";
+import { sendMessageToQueue } from "./lib/queueService.js";
 
 const __dirname = dirnameFromMeta(import.meta.url);
 
@@ -34,6 +35,8 @@ app.post('/', async (req, res) => {
         const folderPath = path.join(__dirname, "../out", id);
 
         await uploadFiles(id, folderPath);
+
+        await sendMessageToQueue({ id: id, timestamp: Date.now() });
 
         fs.rmSync(folderPath, { recursive: true, force: true });
 
